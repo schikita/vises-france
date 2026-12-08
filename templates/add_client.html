@@ -1,171 +1,64 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Добавить клиента — VFS Bot</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: #f5f5f5;
-            color: #333;
-            line-height: 1.6;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        
-        .card {
-            background: white;
-            border-radius: 8px;
-            padding: 30px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        
-        .card h2 {
-            margin-bottom: 20px;
-            color: #2c3e50;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #555;
-        }
-        
-        .form-group input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-        
-        .form-group input:focus {
-            outline: none;
-            border-color: #3498db;
-        }
-        
-        .form-group input.error {
-            border-color: #e74c3c;
-        }
-        
-        .btn {
-            display: inline-block;
-            padding: 12px 24px;
-            background: #3498db;
-            color: white;
-            text-decoration: none;
-            border-radius: 4px;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background 0.3s;
-        }
-        
-        .btn:hover {
-            background: #2980b9;
-        }
-        
-        .btn-success {
-            background: #27ae60;
-        }
-        
-        .btn-success:hover {
-            background: #229954;
-        }
-        
-        .btn-secondary {
-            background: #95a5a6;
-        }
-        
-        .btn-secondary:hover {
-            background: #7f8c8d;
-        }
-        
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-        
-        .back-link {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #3498db;
-            text-decoration: none;
-        }
-        
-        .back-link:hover {
-            text-decoration: underline;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <a href="/clients" class="back-link">← Назад к списку клиентов</a>
-        
-        <div class="card">
-            <h2>➕ Добавить нового клиента</h2>
-            
-            <form action="/clients/add" method="POST">
-                <div class="form-group">
-                    <label for="username">Логин VFS *</label>
-                    <input type="text" id="username" name="username" required 
-                           placeholder="Введите логин для входа в VFS">
-                </div>
-                
-                <div class="form-group">
-                    <label for="password">Пароль VFS *</label>
-                    <input type="password" id="password" name="password" required 
-                           placeholder="Введите пароль для входа в VFS">
-                </div>
-                
-                <div class="form-group">
-                    <label for="name">Имя клиента</label>
-                    <input type="text" id="name" name="name" 
-                           placeholder="Например: Иванов Иван">
-                </div>
-                
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" 
-                           placeholder="email@example.com">
-                </div>
-                
-                <div class="form-group">
-                    <label for="phone">Телефон</label>
-                    <input type="tel" id="phone" name="phone" 
-                           placeholder="+7 (999) 123-45-67">
-                </div>
-                
-                <div class="form-group">
-                    <label for="passport_number">Номер паспорта</label>
-                    <input type="text" id="passport_number" name="passport_number" 
-                           placeholder="Например: 123456789">
-                </div>
-                
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-success">💾 Сохранить клиента</button>
-                    <a href="/clients" class="btn btn-secondary">Отмена</a>
-                </div>
-            </form>
+{% extends "base.html" %}
+
+{% block title %}Добавить клиента — VFS Bot{% endblock %}
+{% block container_class %}narrow{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Новый клиент</h2>
+    <p class="page-lead">Логин и пароль обязательны. Остальные поля можно заполнить позже.</p>
+
+    <form action="{{ url_for('add_client') }}" method="POST">
+        <div class="form-group">
+            <label for="username">Логин *</label>
+            <input type="text" id="username" name="username" required
+                   value="{{ form.get('username', '') }}"
+                   autocomplete="username"
+                   placeholder="Логин для входа">
         </div>
-    </div>
-</body>
-</html>
+
+        <div class="form-group">
+            <label for="password">Пароль *</label>
+            <input type="password" id="password" name="password" required
+                   autocomplete="new-password"
+                   placeholder="Пароль для входа">
+        </div>
+
+        <div class="form-group">
+            <label for="name">Имя</label>
+            <input type="text" id="name" name="name"
+                   value="{{ form.get('name', '') }}"
+                   autocomplete="name"
+                   placeholder="Иванов Иван">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email"
+                   value="{{ form.get('email', '') }}"
+                   autocomplete="email"
+                   placeholder="email@example.com">
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Телефон</label>
+            <input type="tel" id="phone" name="phone"
+                   value="{{ form.get('phone', '') }}"
+                   autocomplete="tel"
+                   placeholder="+7 (999) 123-45-67">
+        </div>
+
+        <div class="form-group">
+            <label for="passport_number">Номер паспорта</label>
+            <input type="text" id="passport_number" name="passport_number"
+                   value="{{ form.get('passport_number', '') }}"
+                   placeholder="123456789">
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-success">Сохранить</button>
+            <a href="{{ url_for('clients_list') }}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

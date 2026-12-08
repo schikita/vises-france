@@ -130,7 +130,10 @@ class Database:
 
     def update_client(self, client_id: int, **kwargs) -> bool:
         """Обновить данные клиента."""
-        allowed_fields = {'name', 'email', 'phone', 'passport_number', 'is_active'}
+        allowed_fields = {
+            'username', 'password', 'name', 'email', 'phone',
+            'passport_number', 'is_active',
+        }
         updates = {k: v for k, v in kwargs.items() if k in allowed_fields}
         
         if not updates:
@@ -173,8 +176,9 @@ class Database:
             cursor.execute("""
                 SELECT * FROM clients 
                 WHERE name LIKE ? OR email LIKE ? OR phone LIKE ?
+                   OR username LIKE ? OR passport_number LIKE ?
                 ORDER BY name
-            """, (f"%{query}%", f"%{query}%", f"%{query}%"))
+            """, (f"%{query}%", f"%{query}%", f"%{query}%", f"%{query}%", f"%{query}%"))
             return [dict(row) for row in cursor.fetchall()]
 
     # --- Методы для работы с настройками ---
