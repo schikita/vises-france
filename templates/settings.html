@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки — VFS Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+        }
+        
+        .btn-success:hover {
+            background: #229954;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .setting-item {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        
+        .setting-item h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .setting-item p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .setting-item strong {
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← На главную</a>
+        
+        <div class="card">
+            <h2>⚙️ Настройки бота</h2>
+            
+            <form action="/settings/update" method="POST">
+                <div class="form-group">
+                    <label for="captcha_service">Сервис для решения капчи</label>
+                    <select id="captcha_service" name="captcha_service">
+                        <option value="2captcha" {% if settings.get('captcha_service') == '2captcha' %}selected{% endif %}>2Captcha</option>
+                        <option value="anticaptcha" {% if settings.get('captcha_service') == 'anticaptcha' %}selected{% endif %}>Anti-Captcha</option>
+                    </select>
+                    <small>Выберите сервис для автоматического решения капчи</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="captcha_api_key">API ключ для решения капчи</label>
+                    <input type="text" id="captcha_api_key" name="captcha_api_key" 
+                           value="{{ settings.get('captcha_api_key', '') }}" 
+                           placeholder="Введите API ключ от 2Captcha или Anti-Captcha">
+                    <small>Ваш API ключ от сервиса решения капчи</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="headless">Режим браузера</label>
+                    <select id="headless" name="headless">
+                        <option value="true" {% if settings.get('headless') == 'true' %}selected{% endif %}>Headless (без окна)</option>
+                        <option value="false" {% if settings.get('headless') == 'false' %}selected{% endif %}>Headed (с окном)</option>
+                    </select>
+                    <small>Headless режим подходит для сервера, Headed — для отладки</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="poll_interval_min">Минимальная пауза между проверками (сек)</label>
+                    <input type="number" id="poll_interval_min" name="poll_interval_min" 
+                           value="{{ settings.get('poll_interval_min', '2.0') }}" 
+                           step="0.1" min="0.5" max="10">
+                    <small>Минимальное время ожидания между проверками доступности слотов</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="poll_interval_max">Максимальная пауза между проверками (сек)</label>
+                    <input type="number" id="poll_interval_max" name="poll_interval_max" 
+                           value="{{ settings.get('poll_interval_max', '5.0') }}" 
+                           step="0.1" min="0.5" max="10">
+                    <small>Максимальное время ожидания между проверками</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="max_retries">Максимальное количество попыток</label>
+                    <input type="number" id="max_retries" name="max_retries" 
+                           value="{{ settings.get('max_retries', '8') }}" 
+                           min="1" max="20">
+                    <small>Максимальное количество попыток при ошибках</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="retry_base_delay">Базовая задержка между повторами (сек)</label>
+                    <input type="number" id="retry_base_delay" name="retry_base_delay" 
+                           value="{{ settings.get('retry_base_delay', '3.0') }}" 
+                           step="0.5" min="1" max="30">
+                    <small>Базовая задержка между повторными попытками</small>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-success">💾 Сохранить настройки</button>
+                    <a href="/" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
